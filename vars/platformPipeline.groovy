@@ -2,8 +2,11 @@
 /**
  * Central CI entry — Kaniko → Harbor → bump GitOps values.
  *
- * Required: config.project ('cinehome'|'banking-demo'|'aiops')
+ * Required: config.project ('cinehome'|'banking-demo'|'aiops'|'npd-shop')
  *        OR config.services (Map) for a new project without catalog entry.
+ *
+ * Telegram: started / success / failure (Vault platform/alertmanager-telegram).
+ * Tắt: notifyTelegram: false
  *
  * @param config harborHost, harborProject, gitBranch, gitRepoUrl, vault*, …
  */
@@ -51,26 +54,54 @@ spec:
       emptyDir: {}
 """) {
         node(POD_LABEL) {
-            stage('Checkout') {
-                checkout scm
-                env.GIT_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
-            }
-
-            def targets = com.platform.ChangeDetector.resolve(this, cfg)
-            if (targets.isEmpty()) {
-                echo 'No services selected — done.'
-                currentBuild.result = 'SUCCESS'
-                return
-            }
-
-            targets.each { svc ->
-                stage("Build ${svc}") {
-                    com.platform.KanikoBuilder.buildAndPush(this, cfg, svc)
+            def targets = []
+            try {
+                stage('Checkout') {
+                    checkout scm
+                    env.GIT_COMMIT = sh(script: 'git rev-parse HEAD', returnStdout: true).trim()
                 }
-            }
 
-            stage('Update GitOps') {
-                com.platform.GitOpsUpdater.bumpImageTags(this, cfg, targets)
+                targets = com.platform.ChangeDetector.resolve(this, cfg)
+                notifyTelegram.send(this, cfg, 'started', [
+                    buildTarget: params.BUILD_TARGET,
+                    services   : targets,
+                ])
+
+                if (targets.isEmpty()) {
+                    echo 'No services selected — done.'
+                    currentBuild.result = 'SUCCESS'
+                    notifyTelegram.send(this, cfg, 'success', [
+                        buildTarget: params.BUILD_TARGET,
+                        services   : [],
+                    ])
+                    return
+                }
+
+                targets.each { svc ->
+                    stage("Build ${svc}") {
+                        com.platform.KanikoBuilder.buildAndPush(this, cfg, svc)
+                    }
+                }
+
+                stage('Update GitOps') {
+                    com.platform.GitOpsUpdater.bumpImageTags(this, cfg, targets)
+                }
+
+                currentBuild.result = 'SUCCESS'
+                notifyTelegram.send(this, cfg, 'success', [
+                    buildTarget: params.BUILD_TARGET,
+                    services   : targets,
+                ])
+            } catch (Exception e) {
+                def aborted = (e.class?.name ?: '').contains('FlowInterrupted') ||
+                    (e.message ?: '').toLowerCase().contains('aborted')
+                currentBuild.result = aborted ? 'ABORTED' : 'FAILURE'
+                notifyTelegram.send(this, cfg, aborted ? 'aborted' : 'failure', [
+                    buildTarget: params.BUILD_TARGET,
+                    services   : targets,
+                    error      : e.message,
+                ])
+                throw e
             }
         }
     }

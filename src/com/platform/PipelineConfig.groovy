@@ -11,6 +11,10 @@ class PipelineConfig implements Serializable {
         vaultRole          : 'jenkins-kaniko',
         vaultHarborPath    : 'platform/harbor',
         vaultGithubPath    : 'platform/github',
+        vaultTelegramPath  : 'platform/alertmanager-telegram',
+        notifyTelegram     : true,
+        telegramChatId     : '-1004489182185',
+        jenkinsUrl         : 'https://npd-jenkins.co',
         gitCommitEmail     : 'jenkins@platform.local',
         tagQuote           : true,
     ]

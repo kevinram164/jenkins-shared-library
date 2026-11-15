@@ -15,6 +15,9 @@ Mục tiêu: **một** Global Library tên `platform` → mọi app (`movie-web`
 | 5 | Harbor project tồn tại + robot push | Image lên Harbor |
 | 6 | Jenkinsfile app đã `@Library('platform@main')` | Stage Checkout chạy |
 | 7 | Lần đầu dùng `BUILD_TARGET=<service>` (không chỉ `auto`) | Tránh “success nhưng không build” vì không có diff |
+| 8 | Vault `platform/alertmanager-telegram` + policy `jenkins-kaniko` đọc được | Telegram nhận STARTED / SUCCESS / FAILURE |
+
+Telegram mặc định **bật**. Tắt từng job: `platformPipeline([ notifyTelegram: false, … ])`. Chat mặc định `-1004489182185` (cùng Alertmanager); có thể ghi `chat_id` trong Vault secret.
 
 ---
 

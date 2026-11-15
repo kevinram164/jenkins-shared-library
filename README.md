@@ -20,3 +20,5 @@ platformPipeline([ project: 'cinehome' | 'banking-demo' | 'aiops', … ])
 | Library Path | *(trống)* |
 
 Compat wrappers: `cinehomePipeline` / `bankingDemoPipeline` / `aiopsPipeline` (cùng repo).
+
+**Telegram CI notify** (STARTED / SUCCESS / FAILURE): `vars/notifyTelegram.groovy` — Vault `platform/alertmanager-telegram`. Tắt: `notifyTelegram: false`.
