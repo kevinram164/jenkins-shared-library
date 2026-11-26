@@ -225,25 +225,41 @@ class Projects implements Serializable {
             ],
         ],
 
-        // Mirror Dockerfiles (openmf → Harbor). Build Gradle từ source = phase sau.
+        // fineract-server: Gradle bootJar từ source. web-app: mirror (không có UI trong repo).
         'npd-fineract': [
             defaults: [
-                harborHost         : 'npd-harbor.co',
-                harborProject      : 'npd-fineract',
-                gitBranch          : 'dev-k8s',
-                gitRepoUrl         : 'https://github.com/kevinram164/npd-fineract.git',
-                gitopsValuesFile   : 'deploy/dev-k8s/values/values-images.yaml',
-                vaultHarborPath    : 'fineract/harbor',
-                vaultGithubPath    : 'platform/github',
-                gitCommitEmail     : 'jenkins@npd-fineract.local',
-                tagQuote           : true,
+                harborHost           : 'npd-harbor.co',
+                harborProject        : 'npd-fineract',
+                gitBranch            : 'dev-k8s',
+                gitRepoUrl           : 'https://github.com/kevinram164/npd-fineract.git',
+                gitopsValuesFile     : 'deploy/dev-k8s/values/values-images.yaml',
+                vaultHarborPath      : 'fineract/harbor',
+                vaultGithubPath      : 'platform/github',
+                gitCommitEmail       : 'jenkins@npd-fineract.local',
+                tagQuote             : true,
+                // Gradle trong Kaniko cần heap lớn
+                kanikoMemoryRequest  : '4Gi',
+                kanikoMemoryLimit    : '8Gi',
+                kanikoCpuRequest     : '500m',
+                kanikoCpuLimit       : '4',
+            ],
+            sharedTriggers: [
+                [path: 'fineract-core/', except: ['web-app']],
+                [path: 'fineract-provider/', except: ['web-app']],
+                [path: 'fineract-loan/', except: ['web-app']],
+                [path: 'fineract-savings/', except: ['web-app']],
+                [path: 'fineract-accounting/', except: ['web-app']],
+                [path: 'build.gradle', except: ['web-app']],
+                [path: 'settings.gradle', except: ['web-app']],
+                [path: 'gradle/', except: ['web-app']],
+                [path: 'buildSrc/', except: ['web-app']],
             ],
             services: [
                 'fineract-server': [
                     dockerfile  : 'docker/fineract-server/Dockerfile',
-                    context     : 'docker/fineract-server',
+                    context     : '.',
                     helmKey     : 'fineract',
-                    watchPath   : 'docker/fineract-server',
+                    watchPath   : 'fineract-provider',
                     snapshotMode: 'full',
                 ],
                 'web-app': [

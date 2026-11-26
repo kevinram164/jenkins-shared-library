@@ -14,6 +14,10 @@ def call(Map config = [:]) {
     def cfg = com.platform.PipelineConfig.mergeDefaults(config)
     setupParameters(cfg)
 
+    def kanikoMemReq = cfg.kanikoMemoryRequest ?: '512Mi'
+    def kanikoMemLim = cfg.kanikoMemoryLimit ?: '2Gi'
+    def kanikoCpuReq = cfg.kanikoCpuRequest ?: '100m'
+    def kanikoCpuLim = cfg.kanikoCpuLimit ?: '2'
     podTemplate(
         yamlMergeStrategy: merge(),
         yaml: """
@@ -38,6 +42,13 @@ spec:
         - "-c"
         - "mkdir -p /home/jenkins/agent/bin && cp /busybox/busybox /home/jenkins/agent/bin/sh && cp /busybox/busybox /home/jenkins/agent/bin/busybox && exec /busybox/busybox sleep 99d"
       tty: true
+      resources:
+        requests:
+          memory: "${kanikoMemReq}"
+          cpu: "${kanikoCpuReq}"
+        limits:
+          memory: "${kanikoMemLim}"
+          cpu: "${kanikoCpuLim}"
       env:
         - name: PATH
           value: "/home/jenkins/agent/bin:/busybox:/kaniko:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
