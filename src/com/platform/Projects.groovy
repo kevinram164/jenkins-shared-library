@@ -225,7 +225,8 @@ class Projects implements Serializable {
             ],
         ],
 
-        // fineract-server: Gradle bootJar từ source. web-app: mirror (không có UI trong repo).
+        // fineract-server: Gradle + DinD (QueryDSL Testcontainers) rồi Kaniko đóng JAR.
+        // Jenkinsfile riêng trong repo — không dùng platformPipeline Kaniko-Gradle.
         'npd-fineract': [
             defaults: [
                 harborHost           : 'npd-harbor.co',
@@ -237,11 +238,6 @@ class Projects implements Serializable {
                 vaultGithubPath      : 'platform/github',
                 gitCommitEmail       : 'jenkins@npd-fineract.local',
                 tagQuote             : true,
-                // Gradle trong Kaniko cần heap lớn
-                kanikoMemoryRequest  : '4Gi',
-                kanikoMemoryLimit    : '8Gi',
-                kanikoCpuRequest     : '500m',
-                kanikoCpuLimit       : '4',
             ],
             sharedTriggers: [
                 [path: 'fineract-core/', except: ['web-app']],
@@ -256,8 +252,8 @@ class Projects implements Serializable {
             ],
             services: [
                 'fineract-server': [
-                    dockerfile  : 'docker/fineract-server/Dockerfile',
-                    context     : '.',
+                    dockerfile  : 'Dockerfile',
+                    context     : 'docker/fineract-server',
                     helmKey     : 'fineract',
                     watchPath   : 'fineract-provider',
                     snapshotMode: 'full',
