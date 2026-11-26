@@ -225,7 +225,7 @@ class Projects implements Serializable {
             ],
         ],
 
-        // Bước 4 CI: cần Dockerfile mirror (fineract-server / web-app) trước khi build.
+        // Mirror Dockerfiles (openmf → Harbor). Build Gradle từ source = phase sau.
         'npd-fineract': [
             defaults: [
                 harborHost         : 'npd-harbor.co',
@@ -241,13 +241,13 @@ class Projects implements Serializable {
             services: [
                 'fineract-server': [
                     dockerfile  : 'docker/fineract-server/Dockerfile',
-                    context     : '.',
+                    context     : 'docker/fineract-server',
                     helmKey     : 'fineract',
-                    watchPath   : 'fineract-provider',
+                    watchPath   : 'docker/fineract-server',
                     snapshotMode: 'full',
                 ],
                 'web-app': [
-                    dockerfile  : 'docker/web-app/Dockerfile',
+                    dockerfile  : 'Dockerfile',
                     context     : 'docker/web-app',
                     helmKey     : 'webapp',
                     watchPath   : 'docker/web-app',
