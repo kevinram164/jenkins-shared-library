@@ -224,6 +224,37 @@ class Projects implements Serializable {
                 ],
             ],
         ],
+
+        // Bước 4 CI: cần Dockerfile mirror (fineract-server / web-app) trước khi build.
+        'npd-fineract': [
+            defaults: [
+                harborHost         : 'npd-harbor.co',
+                harborProject      : 'npd-fineract',
+                gitBranch          : 'dev-k8s',
+                gitRepoUrl         : 'https://github.com/kevinram164/npd-fineract.git',
+                gitopsValuesFile   : 'deploy/dev-k8s/values/values-images.yaml',
+                vaultHarborPath    : 'fineract/harbor',
+                vaultGithubPath    : 'platform/github',
+                gitCommitEmail     : 'jenkins@npd-fineract.local',
+                tagQuote           : true,
+            ],
+            services: [
+                'fineract-server': [
+                    dockerfile  : 'docker/fineract-server/Dockerfile',
+                    context     : '.',
+                    helmKey     : 'fineract',
+                    watchPath   : 'fineract-provider',
+                    snapshotMode: 'full',
+                ],
+                'web-app': [
+                    dockerfile  : 'docker/web-app/Dockerfile',
+                    context     : 'docker/web-app',
+                    helmKey     : 'webapp',
+                    watchPath   : 'docker/web-app',
+                    snapshotMode: 'time',
+                ],
+            ],
+        ],
     ]
 
     static Map get(String project) {
