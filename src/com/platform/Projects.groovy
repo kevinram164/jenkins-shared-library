@@ -225,8 +225,8 @@ class Projects implements Serializable {
             ],
         ],
 
-        // fineract-server: Gradle + DinD (QueryDSL Testcontainers) rồi Kaniko đóng JAR.
-        // Jenkinsfile riêng trong repo — không dùng platformPipeline Kaniko-Gradle.
+        // fineract-server: Gradle + DinD rồi Kaniko đóng JAR (Jenkinsfile riêng).
+        // UI: repo npd-fineract-web-ui (không mirror trong repo này nữa).
         'npd-fineract': [
             defaults: [
                 harborHost           : 'npd-harbor.co',
@@ -240,15 +240,15 @@ class Projects implements Serializable {
                 tagQuote             : true,
             ],
             sharedTriggers: [
-                [path: 'fineract-core/', except: ['web-app']],
-                [path: 'fineract-provider/', except: ['web-app']],
-                [path: 'fineract-loan/', except: ['web-app']],
-                [path: 'fineract-savings/', except: ['web-app']],
-                [path: 'fineract-accounting/', except: ['web-app']],
-                [path: 'build.gradle', except: ['web-app']],
-                [path: 'settings.gradle', except: ['web-app']],
-                [path: 'gradle/', except: ['web-app']],
-                [path: 'buildSrc/', except: ['web-app']],
+                [path: 'fineract-core/'],
+                [path: 'fineract-provider/'],
+                [path: 'fineract-loan/'],
+                [path: 'fineract-savings/'],
+                [path: 'fineract-accounting/'],
+                [path: 'build.gradle'],
+                [path: 'settings.gradle'],
+                [path: 'gradle/'],
+                [path: 'buildSrc/'],
             ],
             services: [
                 'fineract-server': [
@@ -258,12 +258,35 @@ class Projects implements Serializable {
                     watchPath   : 'fineract-provider',
                     snapshotMode: 'full',
                 ],
+            ],
+        ],
+
+        // Mifos / Fineract Angular UI — build source, bump tag trong npd-fineract GitOps.
+        'npd-fineract-web-ui': [
+            defaults: [
+                harborHost           : 'npd-harbor.co',
+                harborProject        : 'npd-fineract',
+                gitBranch            : 'main',
+                gitRepoUrl           : 'https://github.com/kevinram164/npd-fineract-web-ui.git',
+                gitopsRepoUrl        : 'https://github.com/kevinram164/npd-fineract.git',
+                gitopsBranch         : 'dev-k8s',
+                gitopsValuesFile     : 'deploy/dev-k8s/values/values-images.yaml',
+                vaultHarborPath      : 'fineract/harbor',
+                vaultGithubPath      : 'platform/github',
+                gitCommitEmail       : 'jenkins@npd-fineract-web-ui.local',
+                tagQuote             : true,
+                kanikoMemoryRequest  : '4Gi',
+                kanikoMemoryLimit    : '8Gi',
+                kanikoCpuRequest     : '500m',
+                kanikoCpuLimit       : '4',
+            ],
+            services: [
                 'web-app': [
                     dockerfile  : 'Dockerfile',
-                    context     : 'docker/web-app',
+                    context     : '.',
                     helmKey     : 'webapp',
-                    watchPath   : 'docker/web-app',
-                    snapshotMode: 'time',
+                    watchPath   : 'src',
+                    snapshotMode: 'full',
                 ],
             ],
         ],
